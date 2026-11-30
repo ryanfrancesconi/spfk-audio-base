@@ -44,7 +44,8 @@ let package = Package(
                 .targetItem(name: "SPFKAudioBaseC", condition: nil),
                 .product(name: "SPFKBase", package: "spfk-base"),
                 .product(name: "SPFKTesting", package: "spfk-testing"),
-            ]
+            ],
+            resources: [.copy("Resources/tabla-logmel-2s.f32")]
         ),
     ]
 )
