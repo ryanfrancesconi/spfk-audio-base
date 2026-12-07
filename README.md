@@ -17,6 +17,14 @@ Shared types and extensions for the Spongefork audio packages.
 - `SPFKAudioBaseC`: fade taper and curve evaluation in C, for use on the render thread
 - A log-mel spectrogram analyzer, and mono stretches read from any PCM source (`MonoPCMReader`)
 
+## Concurrency
+
+Swift 6 language mode with strict concurrency checking. `AudioDefaults` is an actor;
+`unsafeSystemFormat` mirrors its system format for synchronous reads that cannot await. A
+`SeekablePCMSource` is `Sendable` so a player can hand it to a feed task, but it holds a file
+position and must be driven from one task at a time. `SpectrogramAnalyzer` is read-only after init
+and may be shared across tasks. The scanners and `MonoPCMReader` check cancellation between chunks.
+
 ## Notes
 
 - `AudioFileType` includes `.mka`, `.mkv` and `.webm`, which AVFoundation cannot open. Check
