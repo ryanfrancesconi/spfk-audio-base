@@ -4,4 +4,5 @@
 // headers as C.
 #include "AudioTaperC.h"
 #include "CurveSegmentC.h"
+#include "HostTransportC.h"
 #include "TimelineMappingC.h"
