@@ -8,6 +8,20 @@
 
 #include "TimelineMappingC.h"
 
+// What a hosted Audio Unit is told about the host transport, computed on the render thread.
+//
+// An AU calls the host's musical context and transport state blocks from inside its own render,
+// so everything they run is on the render thread, under that buffer's deadline. Code there must
+// not allocate, free, lock, or call anything that might. This is C, not Swift, because Swift can
+// do all of those implicitly: a retain or release (the last release frees), a growing array, an
+// existential box, a lazy or global initializer, an exclusivity check. Correct Swift stays correct
+// only by review. In C, nothing here allocates or synchronizes unless it is written out.
+//
+// Everything is `static inline` and works on caller-owned plain structs: no globals, no heap, no
+// locks. Swift tests call these functions directly with fixed numbers. The thread handoff (who
+// writes a snapshot, who reads it, and when) lives in the caller: spfk-au-host's
+// HostTransportChannel.
+
 /// How a snapshot's render anchor, or a rate change's start, is pinned to the render timeline.
 typedef enum HostAnchorKindC {
     HostAnchorKindSample = 0,
@@ -22,12 +36,17 @@ typedef struct HostRateChangeC {
     double rate;
 } HostRateChangeC;
 
+/// A snapshot has a fixed size, so it can be copied with plain assignment and owns nothing to free.
+/// A play with more rate changes carries its newest ones, indexed from `firstChange`.
 #define HostTransportMaxRateChanges 16
 
 /// The transport as the host publishes it: a mapping while playing, a parked position while not.
-/// Plain data, copied whole into each listener.
+///
+/// Plain data with no pointers, so copying it is a memcpy and dropping it frees nothing. That is
+/// what lets the render thread take one over without touching the allocator.
 typedef struct HostTransportSnapshotC {
-    /// Changes whenever the mapping does other than gain rate changes.
+    /// The same for a republish of one play (its mapping plus added rate changes), so a listener
+    /// keeps the folds it has made; changed by anything else (start, seek, stop).
     uint64_t identity;
     bool moving;
     bool cycling;
@@ -60,7 +79,8 @@ typedef struct HostTransportSnapshotC {
     double renderSampleRate;
 } HostTransportSnapshotC;
 
-/// One listener's view of the transport, owned by its render thread.
+/// One listener's view of the transport. Touched only by the render thread that renders that
+/// listener, so it needs no synchronization of its own.
 typedef struct HostTransportRenderStateC {
     HostTransportSnapshotC snapshot;
     bool hasSnapshot;
@@ -150,6 +170,10 @@ static inline int64_t hostTransportBindChange(const HostRateChangeC *change, dou
 
 /// Takes `snapshot` as the state's own at the cycle the timestamp describes. A snapshot of the same
 /// identity keeps the folding already done; any other starts over from its anchor.
+///
+/// Host-time anchors are bound here, from the render timestamp, because only the render thread
+/// knows which sample a host time falls on. A `secondsPerHostTick` of 0 binds them to the
+/// timestamp's own sample, for timestamps without a valid host time.
 static inline void hostTransportAdopt(HostTransportRenderStateC *state, const HostTransportSnapshotC *snapshot,
                                       double timestampSample, uint64_t timestampHostTime, double secondsPerHostTick) {
     double sampleRate = snapshot->renderSampleRate;
@@ -188,6 +212,9 @@ static inline void hostTransportAdopt(HostTransportRenderStateC *state, const Ho
 }
 
 /// Starts the cycle at `renderSample`: folds every rate change it has reached.
+///
+/// Called once per render, before the AU asks, so every block call within that render reports the
+/// same position: the one at the render's first sample.
 static inline void hostTransportBeginCycle(HostTransportRenderStateC *state, int64_t renderSample) {
     state->renderSample = renderSample;
     state->changed = state->changedPending;
