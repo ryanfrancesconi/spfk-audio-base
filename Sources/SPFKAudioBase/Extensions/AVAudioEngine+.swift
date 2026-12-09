@@ -98,4 +98,6 @@ extension AVAudioEngine {
 }
 
 /// A typed node so we can detect and manage if it leaks
+///
+/// `@unchecked Sendable` restated from `AVAudioUnitSampler`, as Swift 6 requires; it adds no state.
 class MixerInitializationNode: AVAudioUnitSampler, @unchecked Sendable {}
