@@ -225,7 +225,7 @@ extension AudioFormatConverterOptions {
         get async {
             var o = AudioFormatConverterOptions()
             o.format = .wav
-            o.sampleRate = await AudioDefaults.shared.sampleRate
+            o.sampleRate = AudioDefaults.shared.sampleRate
             o.bitsPerChannel = 16
             o.channels = 2
             o.bitDepthRule = .any

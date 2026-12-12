@@ -135,7 +135,7 @@ extension AVAudioNode {
                 engine.disconnectNodeOutput(node)
 
             } else {
-                await engine.connect(node, to: connections, fromBus: 0, format: AudioDefaults.shared.systemFormat)
+                engine.connect(node, to: connections, fromBus: 0, format: AudioDefaults.shared.systemFormat)
             }
         }
     }
