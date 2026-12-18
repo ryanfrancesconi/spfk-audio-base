@@ -16,6 +16,7 @@ Shared types and extensions for the Spongefork audio packages.
 - AVFoundation extensions
 - `SPFKAudioBaseC`: fade taper and curve evaluation in C, for use on the render thread
 - A log-mel spectrogram analyzer, and mono stretches read from any PCM source (`MonoPCMReader`)
+- `SequentialPCMSource`: decoded PCM read front to back, for audio `AVAudioFile` cannot open
 
 ## Concurrency
 
