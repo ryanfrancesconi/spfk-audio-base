@@ -189,7 +189,7 @@ extension Bpm: CustomStringConvertible {
 extension [Bpm] {
     /// The arithmetic mean of all BPM values, rounded to the nearest integer.
     public var average: Bpm? {
-        let value = map(\.rawValue).averaged.rounded(.toNearestOrEven)
+        let value = map(\.rawValue).mean().rounded(.toNearestOrEven)
         return Bpm(value)
     }
 }
