@@ -7,11 +7,12 @@ import Foundation
 ///
 /// A class for the FFT setup's lifetime. The setup, window and band weights are read-only after
 /// `init`, so one analyzer may be used from several tasks at once.
-public final class SpectrogramAnalyzer: @unchecked Sendable {
+public final class SpectrogramAnalyzer: Sendable {
     public let configuration: SpectrogramConfiguration
     public var bandCount: Int { configuration.bands.count }
 
-    private let setup: vDSP_DFT_SetupD
+    /// Read-only after `init`; vDSP allows concurrent transforms on one setup.
+    private nonisolated(unsafe) let setup: vDSP_DFT_SetupD
     private let window: [Double]
     private let binCount: Int
     private let bandWeights: [Double]
