@@ -138,12 +138,12 @@ struct AudioFileTypeExtensionTests {
         #expect(AudioFileType.wav.fileTypeName == "Waveform Audio")
         #expect(AudioFileType.aiff.fileTypeName == "Audio Interchange File Format")
         #expect(AudioFileType.mp3.fileTypeName == "MPEG Layer 3")
-        #expect(AudioFileType.au.fileTypeName == nil)
     }
 
-    @Test("stringValue falls back to rawValue")
-    func stringValue() {
-        #expect(AudioFileType.wav.stringValue == "Waveform Audio")
-        #expect(AudioFileType.au.stringValue == "au") // no fileTypeName
+    /// A search matches a type by its title, so two types sharing one would be indistinguishable.
+    @Test("Every type has its own name")
+    func namesAreDistinct() {
+        let names = AudioFileType.allCases.map { $0.stringValue.lowercased() }
+        #expect(Set(names).count == names.count)
     }
 }

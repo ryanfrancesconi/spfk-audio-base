@@ -136,7 +136,9 @@ public enum AudioFileType: String, Hashable, CaseIterable, Sendable, Codable {
     public var fileTypeName: String? {
         switch self {
         case .aac:  "Advanced Audio Coding"
+        case .aifc: "AIFF-C"
         case .aiff: "Audio Interchange File Format"
+        case .au:   "Sun Audio"
         case .caf:  "Core Audio Format"
         case .flac: "Free Lossless Audio Codec"
         case .m4a:  "Apple MPEG-4 Audio"
@@ -151,19 +153,16 @@ public enum AudioFileType: String, Hashable, CaseIterable, Sendable, Codable {
         case .webm: "WebM Video"
         case .ogg:  "Ogg Vorbis"
         case .opus: "Ogg Opus"
+        case .snd:  "NeXT Sound"
+        case .ts:   "MPEG Transport Stream"
         case .wav:  "Waveform Audio"
         case .w64:  "Sony Wave64"
-        default:
-            nil
         }
     }
 
-    /// Returns a descriptive UI facing string suitable for display
+    /// The name and extension as a menu lists them: "Sun Audio (.au)".
     public var fileTypeNameAndExtension: String {
-        let ext = pathExtension.uppercased()
-
-        guard let fileTypeName else { return ext }
-        return "\(ext) (\(fileTypeName))"
+        "\(stringValue) (.\(pathExtension))"
     }
 
     public var pathExtension: String { rawValue }
