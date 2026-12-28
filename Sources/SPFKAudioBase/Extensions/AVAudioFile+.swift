@@ -90,6 +90,33 @@ extension AVAudioFile {
         }
     }
 
+    /// Reads `frameCount` frames into `buffer` from the current position, and fewer only at the end of
+    /// the file.
+    ///
+    /// `read(into:frameCount:)` can return fewer with more still in the file, as it does for mono
+    /// 32-bit float PCM. Each further read overwrites its buffer, so the rest goes through a chunk.
+    /// Throws `CancellationError` between chunks when the task is cancelled.
+    public func readAll(into buffer: AVAudioPCMBuffer, frameCount: AVAudioFrameCount) throws {
+        try read(into: buffer, frameCount: frameCount)
+
+        guard buffer.frameLength < frameCount else { return }
+
+        let chunkFrames = min(16384, frameCount - buffer.frameLength)
+
+        guard let chunk = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: chunkFrames) else {
+            throw NSError(description: "Failed to allocate a buffer to read \(url.lastPathComponent)")
+        }
+
+        while buffer.frameLength < frameCount {
+            try Task.checkCancellation()
+
+            try readUpToLength(into: chunk, frameCount: min(chunkFrames, frameCount - buffer.frameLength))
+            guard chunk.frameLength > 0 else { return }
+
+            try buffer.copy(from: chunk, frames: chunk.frameLength)
+        }
+    }
+
     /// converts to a 32 bit PCM buffer
     public func toAVAudioPCMBuffer() throws -> AVAudioPCMBuffer {
         guard
