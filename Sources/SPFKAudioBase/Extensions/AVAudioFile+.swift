@@ -130,7 +130,7 @@ extension AVAudioFile {
 
         framePosition = 0
 
-        try read(into: buffer)
+        try readAll(into: buffer, frameCount: buffer.frameCapacity)
 
         return buffer
     }
@@ -152,7 +152,7 @@ extension AVAudioFile {
         }
 
         framePosition = 0
-        try read(into: buffer, frameCount: frameCapacity)
+        try readAll(into: buffer, frameCount: frameCapacity)
 
         return buffer
     }

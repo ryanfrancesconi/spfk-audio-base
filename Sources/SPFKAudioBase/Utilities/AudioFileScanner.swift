@@ -171,7 +171,7 @@ public struct AudioFileScanner: Sendable {
             currentFrame += AVAudioFramePosition(framesPerBuffer)
 
             do {
-                try audioFile.read(into: buffer, frameCount: framesPerBuffer)
+                try audioFile.readAll(into: buffer, frameCount: framesPerBuffer)
             } catch {
                 continue
             }

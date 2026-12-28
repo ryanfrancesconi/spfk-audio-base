@@ -60,4 +60,33 @@ final class AVAudioFileReadAllTests: BinTestCase {
         #expect(buffer.frameLength == 50000)
         #expect(try firstWrongFrame(in: buffer, from: start) == nil)
     }
+
+    @Test func wholeFileBuffersHoldEveryFrame() throws {
+        let url = try makeRamp()
+
+        let fromFile = try AVAudioFile(forReading: url).toAVAudioPCMBuffer()
+        #expect(fromFile.frameLength == AVAudioFrameCount(Self.frameCount))
+        #expect(try firstWrongFrame(in: fromFile, from: 0) == nil)
+
+        let limited = try AVAudioFile(forReading: url).toAVAudioPCMBuffer(maxDuration: 10)
+        #expect(limited.frameLength == 441_000)
+
+        let fromURL = try #require(try AVAudioPCMBuffer(url: url))
+        #expect(fromURL.frameLength == AVAudioFrameCount(Self.frameCount))
+        #expect(try firstWrongFrame(in: fromURL, from: 0) == nil)
+    }
+
+    @Test func scannerDeliversEveryFrameOnce() async throws {
+        let received = Locked<[Float]>([])
+
+        try await AudioFileScanner(bufferDuration: 1) { event in
+            guard case let .data(_, length, samples) = event else { return }
+            let chunk = Array(UnsafeBufferPointer(start: samples[0], count: Int(length)))
+            received.withLock { $0 += chunk }
+        }.process(url: makeRamp())
+
+        let samples = received.withLock { $0 }
+        #expect(samples.count == Self.frameCount)
+        #expect(samples.indices.first { samples[$0] != Self.sample(at: $0) } == nil)
+    }
 }

@@ -62,7 +62,7 @@ extension AVAudioPCMBuffer {
             frameCapacity: AVAudioFrameCount(audioFile.length),
         )
 
-        try audioFile.read(into: self)
+        try audioFile.readAll(into: self, frameCount: frameCapacity)
     }
 
     /// Write this buffer with it's current format to file
