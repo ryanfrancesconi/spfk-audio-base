@@ -15,6 +15,8 @@ public enum MarkerStorage: Sendable, Hashable {
     case mp4Chapters
     /// Vorbis comment `CHAPTERnnn` fields.
     case xiphChapters
+    /// `mark`, `regn` and `strg` chunks: CAF.
+    case cafMarkers
     /// Core Audio's marker list, which a metadata save does not write.
     case coreAudio
 
@@ -28,7 +30,7 @@ public enum MarkerStorage: Sendable, Hashable {
         case .xiphChapters: 1000
         // `MARK` stores its count and each marker ID as a signed 16-bit value.
         case .aiffMarks: 32767
-        case .riffCues, .mp4Chapters, .coreAudio: nil
+        case .riffCues, .mp4Chapters, .cafMarkers, .coreAudio: nil
         }
     }
 }
