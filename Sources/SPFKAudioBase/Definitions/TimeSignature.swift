@@ -62,6 +62,30 @@ public struct TimeSignature: Hashable, Codable, Sendable {
     }
 }
 
+extension TimeSignature {
+    /// The time signature as text, `4/4`.
+    public var stringValue: String {
+        "\(numerator)/\(denominator)"
+    }
+
+    /// Creates a time signature from text such as `4/4` or `6 / 8`. Returns `nil` for any other
+    /// form, and for numbers ``init(numerator:denominator:)`` refuses.
+    public init?(parsing string: String) {
+        let parts = string
+            .split(separator: "/", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+        guard parts.count == 2,
+              parts.allSatisfy({ $0.allSatisfy { $0.isASCII && $0.isNumber } }),
+              let numerator = Int(parts[0]),
+              let denominator = Int(parts[1]),
+              let value = try? TimeSignature(numerator: numerator, denominator: denominator)
+        else { return nil }
+
+        self = value
+    }
+}
+
 extension TimeSignature: CustomDebugStringConvertible {
     public var debugDescription: String {
         "try TimeSignature(numerator: \(numerator), denominator: \(denominator))"
