@@ -8,7 +8,7 @@ Shared types and extensions for the Spongefork audio packages.
 ## Features
 
 - `AudioFileType`: audio file formats and what each can store
-- Musical values: `Bpm` and `MusicalKeyValue`
+- Musical values: `Bpm`, `TimeSignature` and `MusicalKeyValue`
 - `LoudnessDescription` for loudness results
 - `AudioEditDescription`: a pending edit (trim, channels, reverse, normalize, fade, time and pitch)
 - `ParameterCurve` automation curves and `TimelineMapping`
