@@ -53,7 +53,7 @@ struct AudioFileTypeExtensionTests {
         #expect(AudioFileType.m4a.supportsMetadata)
         #expect(AudioFileType.flac.supportsMetadata)
 
-        #expect(!AudioFileType.caf.supportsMetadata)
+        #expect(AudioFileType.caf.supportsMetadata)
         #expect(!AudioFileType.au.supportsMetadata)
     }
 

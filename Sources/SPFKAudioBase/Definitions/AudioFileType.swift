@@ -51,6 +51,7 @@ public enum AudioFileType: String, Hashable, CaseIterable, Sendable, Codable {
         .aac,
         .aifc,
         .aiff,
+        .caf,
         .m4a,
         .m4b,
         .m4v,
@@ -108,10 +109,10 @@ public enum AudioFileType: String, Hashable, CaseIterable, Sendable, Codable {
         Self.multiAudioTrackTypes.contains(self)
     }
 
-    /// File types with reliable XMP support via the Adobe XMP SDK smart handler.
-    /// Formats not listed here either lack a smart handler or have no standard XMP embedding.
+    /// File types whose XMP packet can be shown and edited: those the Adobe toolkit has a handler
+    /// for, and CAF, whose packet is stored in its ID3 tag without the toolkit.
     public static let xmpTypes: [AudioFileType] = [
-        .aiff, .aifc, .m4a, .m4b, .m4v, .mov, .mp3, .mp4, .wav,
+        .aiff, .aifc, .caf, .m4a, .m4b, .m4v, .mov, .mp3, .mp4, .wav,
     ]
 
     public var supportsXMP: Bool {
@@ -122,11 +123,11 @@ public enum AudioFileType: String, Hashable, CaseIterable, Sendable, Codable {
     /// but has no writer: TagLib does not open it.
     public static let riffTypes: [AudioFileType] = [.wav]
 
-    /// Whether this format supports BEXT metadata chunks: WAV, and FLAC via APPLICATION blocks.
-    public var supportsBEXT: Bool { Self.riffTypes.contains(self) || self == .flac }
+    /// Whether this format holds BEXT: WAV as a chunk, FLAC in an APPLICATION block, CAF within its iXML.
+    public var supportsBEXT: Bool { Self.riffTypes.contains(self) || self == .flac || self == .caf }
 
-    /// Whether this format supports iXML metadata chunks: WAV, and FLAC via APPLICATION blocks.
-    public var supportsIXML: Bool { Self.riffTypes.contains(self) || self == .flac }
+    /// Whether this format holds iXML: WAV and CAF as a chunk, FLAC in an APPLICATION block.
+    public var supportsIXML: Bool { Self.riffTypes.contains(self) || self == .flac || self == .caf }
 
     public var stringValue: String {
         fileTypeName ?? rawValue

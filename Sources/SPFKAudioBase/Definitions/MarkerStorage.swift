@@ -44,8 +44,9 @@ extension AudioFileType {
         case .mp3: .id3Chapters
         case .m4a, .m4b, .m4v, .mov, .mp4: .mp4Chapters
         case .flac, .ogg, .opus: .xiphChapters
+        case .caf: .cafMarkers
         case .w64: .coreAudio
-        case .aac, .au, .caf, .mka, .mkv, .mxf, .snd, .ts, .webm: nil
+        case .aac, .au, .mka, .mkv, .mxf, .snd, .ts, .webm: nil
         }
     }
 }
