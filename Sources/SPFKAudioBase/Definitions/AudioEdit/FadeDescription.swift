@@ -38,8 +38,6 @@ public struct FadeDescription: Equatable, Sendable {
 extension FadeDescription: Codable {
     private enum CodingKeys: String, CodingKey {
         case inTime, outTime, inTaper, outTaper
-        // Legacy key - present in JSON written before inTaper/outTaper were split.
-        case taper
     }
 
     public init(from decoder: any Decoder) throws {
@@ -48,13 +46,5 @@ extension FadeDescription: Codable {
         outTime = try c.decodeIfPresent(TimeInterval.self, forKey: .outTime) ?? 0
         inTaper = try c.decodeIfPresent(AudioTaper.self, forKey: .inTaper) ?? .default
         outTaper = try c.decodeIfPresent(AudioTaper.self, forKey: .outTaper) ?? .default
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(inTime, forKey: .inTime)
-        try c.encode(outTime, forKey: .outTime)
-        try c.encode(inTaper, forKey: .inTaper)
-        try c.encode(outTaper, forKey: .outTaper)
     }
 }
