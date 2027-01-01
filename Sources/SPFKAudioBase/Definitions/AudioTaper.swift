@@ -39,12 +39,6 @@ extension AudioTaper {
         value = try c.decodeIfPresent(AUValue.self, forKey: .value) ?? 3
         skew = try c.decodeIfPresent(AUValue.self, forKey: .skew) ?? 0.333
     }
-
-    public func encode(to encoder: any Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(value, forKey: .value)
-        try c.encode(skew, forKey: .skew)
-    }
 }
 
 // MARK: - Presets

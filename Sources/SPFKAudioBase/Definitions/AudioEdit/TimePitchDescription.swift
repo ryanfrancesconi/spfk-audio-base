@@ -114,15 +114,4 @@ extension TimePitchDescription: Codable {
             formantSemitones: try c.decodeIfPresent(Double.self, forKey: .formantSemitones) ?? 0
         )
     }
-
-    public func encode(to encoder: any Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(semitones, forKey: .semitones)
-        try c.encode(cents, forKey: .cents)
-        try c.encode(rate, forKey: .rate)
-        try c.encode(tonalityLimitHz, forKey: .tonalityLimitHz)
-        try c.encode(formantCorrection, forKey: .formantCorrection)
-        try c.encode(formantBaseHz, forKey: .formantBaseHz)
-        try c.encode(formantSemitones, forKey: .formantSemitones)
-    }
 }
